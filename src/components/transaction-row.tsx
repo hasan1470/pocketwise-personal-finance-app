@@ -18,6 +18,6 @@ export function TransactionRow({ transaction, formatMoney, onPress, onLongPress 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 11 }, pressed: { opacity: 0.65 },
   icon: { width: 42, height: 42, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  info: { flex: 1 }, title: { color: palette.ink, fontWeight: '700', fontSize: 14 }, meta: { color: palette.muted, fontSize: 11, marginTop: 3 },
-  amountWrap: { alignItems: 'flex-end', maxWidth: '38%' }, amount: { color: palette.ink, fontWeight: '800', fontSize: 13 }, income: { color: '#329268' }, account: { color: palette.muted, fontSize: 9, marginTop: 4 },
+  info: { flex: 1 }, title: { color: palette.ink, fontWeight: '700', fontSize: 16 }, meta: { color: palette.muted, fontSize: 14, marginTop: 3 },
+  amountWrap: { alignItems: 'flex-end', maxWidth: '38%' }, amount: { color: palette.ink, fontWeight: '800', fontSize: 16 }, income: { color: '#329268' }, account: { color: palette.muted, fontSize: 14, marginTop: 4 },
 });

@@ -12,8 +12,8 @@ export default function TabLayout() {
     <Tabs screenOptions={({ route }) => ({
       headerShown: false,
       tabBarActiveTintColor: palette.green,
-      tabBarInactiveTintColor: '#9AA49E',
-      tabBarLabelStyle: { fontSize: 10, fontWeight: '700', marginTop: 2 },
+      tabBarInactiveTintColor: '#65736B',
+      tabBarLabelStyle: { fontSize: 14, fontWeight: '700', marginTop: 2 },
       tabBarStyle: { height: Platform.OS === 'ios' ? 88 : 72, paddingTop: 8, paddingBottom: Platform.OS === 'ios' ? 24 : 10, borderTopWidth: 0, backgroundColor: palette.surface, elevation: 16, shadowColor: '#0C1C14', shadowOpacity: 0.08, shadowRadius: 18 },
       tabBarIcon: ({ color, size, focused }) => <Ionicons name={(focused && route.name === 'index' ? 'grid' : tabIcons[route.name]) || 'ellipse-outline'} size={focused ? size + 1 : size} color={color} />,
     })}>

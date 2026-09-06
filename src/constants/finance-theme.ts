@@ -2,7 +2,7 @@ export const palette = {
   background: '#F5F5F0',
   surface: '#FFFFFF',
   ink: '#17231D',
-  muted: '#7D8982',
+  muted: '#65736B',
   line: '#E4E7E3',
   green: '#173F32',
   mint: '#C8F169',

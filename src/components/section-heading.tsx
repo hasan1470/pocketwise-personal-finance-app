@@ -8,5 +8,5 @@ export function SectionHeading({ title, action, onAction }: { title: string; act
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 26, marginBottom: 13 },
   title: { color: palette.ink, fontSize: 18, fontWeight: '800', letterSpacing: -0.4 },
-  action: { color: palette.green, fontSize: 12, fontWeight: '700' },
+  action: { color: palette.green, fontSize: 16, fontWeight: '700' },
 });

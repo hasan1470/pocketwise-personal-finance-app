@@ -10,7 +10,7 @@ export function Screen({ children, contentStyle }: PropsWithChildren<{ contentSt
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={[styles.content, contentStyle]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        <Text style={{fontSize:10,color:palette.muted,marginBottom:12}}>Portfolio demo · manual records · saved on this device</Text>
+        <Text style={{fontSize:14,color:palette.muted,marginBottom:12}}>Portfolio demo · manual records · saved on this device</Text>
         {!!storageError&&<Text style={{color:palette.red,marginBottom:12}}>{storageError}</Text>}
         {children}
       </ScrollView>
