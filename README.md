@@ -1,5 +1,7 @@
 # PocketWise
 
+**[Open the live demo →](https://pocketwise-personal-finance-app.vercel.app)**
+
 A mobile-style personal finance workspace built with React Native, Expo Router and TypeScript. This portfolio demo works in a browser without signup, bank credentials or paid services.
 
 ## Try a complete workflow
