@@ -1,0 +1,3 @@
+import { ScrollViewStyleReset } from 'expo-router/html';
+import type { PropsWithChildren } from 'react';
+export default function Root({children}:PropsWithChildren){return <html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>PocketWise · Personal finance workspace</title><meta name="description" content="Try a complete personal finance demo: track transactions, edit budgets and savings goals, manage accounts and bills, and export your records."/><meta name="theme-color" content="#173F32"/><ScrollViewStyleReset/></head><body>{children}</body></html>;}

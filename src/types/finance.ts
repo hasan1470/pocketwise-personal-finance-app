@@ -30,6 +30,7 @@ export type Goal = {
 };
 
 export type RecurringBill = {
+  paidMonth?: string;
   id: string;
   name: string;
   amount: number;

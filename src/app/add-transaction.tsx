@@ -1,7 +1,8 @@
+import {notify} from '@/lib/feedback';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { categoryMeta, palette } from '@/constants/finance-theme';
 import { useFinance } from '@/context/finance-context';
@@ -11,39 +12,39 @@ const expenseCategories = ['Food', 'Transport', 'Shopping', 'Bills', 'Health', '
 const incomeCategories = ['Salary', 'Freelance', 'Other'];
 
 export default function AddTransactionScreen() {
-  const { accounts, addTransaction, currency } = useFinance();
+  const { accounts, budgets, addTransaction, currency } = useFinance();
   const [type, setType] = useState<TransactionType>('expense');
   const [amount, setAmount] = useState('');
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('Food');
   const [account, setAccount] = useState(accounts[0]?.name || 'Cash wallet');
   const [note, setNote] = useState('');
-  const categories = type === 'expense' ? expenseCategories : incomeCategories;
+  const categories = type === 'expense' ? [...new Set([...expenseCategories,...budgets.map(b=>b.category)])] : incomeCategories;
 
   function switchType(next: TransactionType) { setType(next); setCategory(next === 'expense' ? 'Food' : 'Salary'); }
   function save() {
     const value = Number(amount);
-    if (!value || value <= 0 || !title.trim()) { Alert.alert('Missing information', 'Enter a title and a valid amount.'); return; }
-    addTransaction({ title: title.trim(), amount: value, category, account, note: note.trim(), type, date: new Date().toISOString() });
-    router.back();
+    if (!value || value <= 0 || !title.trim()) { notify('Enter a title and a valid amount.'); return; }
+    try {addTransaction({ title: title.trim(), amount: value, category, account, note: note.trim(), type, date: new Date().toISOString() });
+    router.back();}catch(e){notify((e as Error).message);}
   }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={styles.header}><Pressable style={styles.close} onPress={() => router.back()}><Ionicons name="close" size={22} color={palette.ink} /></Pressable><Text style={styles.headerTitle}>New transaction</Text><Pressable onPress={save}><Text style={styles.saveTop}>Save</Text></Pressable></View>
+        <View style={styles.header}><Pressable accessibilityRole="button" style={styles.close} onPress={() => router.back()}><Ionicons name="close" size={22} color={palette.ink} /></Pressable><Text style={styles.headerTitle}>New transaction</Text><Pressable accessibilityRole="button" onPress={save}><Text style={styles.saveTop}>Save</Text></Pressable></View>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <View style={styles.typeSwitch}>{(['expense', 'income'] as TransactionType[]).map((item) => <Pressable key={item} style={[styles.typeButton, type === item && styles.typeActive]} onPress={() => switchType(item)}><Text style={[styles.typeText, type === item && styles.typeTextActive]}>{item === 'expense' ? 'Expense' : 'Income'}</Text></Pressable>)}</View>
-          <View style={styles.amountWrap}><Text style={styles.currency}>{currency}</Text><TextInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#C9CECB" style={styles.amount} autoFocus /></View>
+          <View style={styles.typeSwitch}>{(['expense', 'income'] as TransactionType[]).map((item) => <Pressable accessibilityRole="button" key={item} style={[styles.typeButton, type === item && styles.typeActive]} onPress={() => switchType(item)}><Text style={[styles.typeText, type === item && styles.typeTextActive]}>{item === 'expense' ? 'Expense' : 'Income'}</Text></Pressable>)}</View>
+          <View style={styles.amountWrap}><Text style={styles.currency}>{currency}</Text><TextInput accessibilityLabel="Transaction amount" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#C9CECB" style={styles.amount} autoFocus /></View>
           <Text style={styles.label}>DETAILS</Text>
-          <View style={styles.field}><Ionicons name="pencil-outline" size={18} color={palette.muted} /><TextInput value={title} onChangeText={setTitle} placeholder="What was it for?" placeholderTextColor={palette.muted} style={styles.input} /></View>
+          <View style={styles.field}><Ionicons name="pencil-outline" size={18} color={palette.muted} /><TextInput accessibilityLabel="Transaction title" value={title} onChangeText={setTitle} placeholder="What was it for?" placeholderTextColor={palette.muted} style={styles.input} /></View>
           <Text style={styles.label}>CATEGORY</Text>
-          <View style={styles.categories}>{categories.map((item) => { const meta = categoryMeta[item] || categoryMeta.Other; return <Pressable key={item} style={[styles.category, category === item && { borderColor: meta.color, backgroundColor: `${meta.color}12` }]} onPress={() => setCategory(item)}><View style={[styles.categoryIcon, { backgroundColor: `${meta.color}24` }]}><Ionicons name={meta.icon as never} size={18} color={meta.color} /></View><Text style={styles.categoryText}>{item}</Text>{category === item && <Ionicons name="checkmark-circle" size={17} color={meta.color} />}</Pressable>; })}</View>
+          <View style={styles.categories}>{categories.map((item) => { const meta = categoryMeta[item] || categoryMeta.Other; return <Pressable accessibilityRole="button" key={item} style={[styles.category, category === item && { borderColor: meta.color, backgroundColor: `${meta.color}12` }]} onPress={() => setCategory(item)}><View style={[styles.categoryIcon, { backgroundColor: `${meta.color}24` }]}><Ionicons name={meta.icon as never} size={18} color={meta.color} /></View><Text style={styles.categoryText}>{item}</Text>{category === item && <Ionicons name="checkmark-circle" size={17} color={meta.color} />}</Pressable>; })}</View>
           <Text style={styles.label}>ACCOUNT</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.accounts}>{accounts.map((item) => <Pressable key={item.id} style={[styles.account, account === item.name && styles.accountActive]} onPress={() => setAccount(item.name)}><View style={[styles.accountDot, { backgroundColor: item.color }]} /><Text style={[styles.accountText, account === item.name && styles.accountTextActive]}>{item.name}</Text></Pressable>)}</ScrollView>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.accounts}>{accounts.map((item) => <Pressable accessibilityRole="button" key={item.id} style={[styles.account, account === item.name && styles.accountActive]} onPress={() => setAccount(item.name)}><View style={[styles.accountDot, { backgroundColor: item.color }]} /><Text style={[styles.accountText, account === item.name && styles.accountTextActive]}>{item.name}</Text></Pressable>)}</ScrollView>
           <Text style={styles.label}>NOTE <Text style={styles.optional}>(OPTIONAL)</Text></Text>
           <View style={styles.noteField}><TextInput value={note} onChangeText={setNote} placeholder="Add a note…" placeholderTextColor={palette.muted} style={styles.noteInput} multiline /></View>
-          <Pressable style={styles.saveButton} onPress={save}><Text style={styles.saveButtonText}>Save {type}</Text><Ionicons name="arrow-forward" size={18} color={palette.green} /></Pressable>
+          <Pressable accessibilityRole="button" style={styles.saveButton} onPress={save}><Text style={styles.saveButtonText}>Save {type}</Text><Ionicons name="arrow-forward" size={18} color={palette.green} /></Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

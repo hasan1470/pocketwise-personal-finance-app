@@ -1,126 +1,58 @@
 # PocketWise
 
-PocketWise is a modern, cross-platform personal finance application for tracking income, expenses, budgets, savings goals, accounts, and recurring bills. It is built with React Native, Expo, and TypeScript and runs on Android, iOS, and the web.
+A mobile-style personal finance workspace built with React Native, Expo Router and TypeScript. This portfolio demo works in a browser without signup, bank credentials or paid services.
 
-## Features
+## Try a complete workflow
 
-- Financial dashboard with monthly summaries
-- Income and expense tracking
-- Searchable and filterable transaction history
-- Automatic account balance updates
-- Transaction deletion with balance reversal
-- Category budgets and spending progress
-- Overspending and budget-limit warnings
-- Savings goals with quick contributions
-- Multiple accounts and net-worth calculation
-- Recurring bill overview
-- BDT, USD, EUR, and GBP currency formatting
-- Persistent offline storage
-- Demo-data reset
-- Responsive Android, iOS, and web experience
+1. Add an income or expense and choose an account. Decimal amounts update the account balance.
+2. Open **Activity** to search and filter transactions. Deleting an entry reverses its balance change.
+3. Open **Budgets → Manage budgets** to create or edit category limits.
+4. Open **Goals → Manage goals** to create a savings target, then add a contribution.
+5. Open **More** to manage accounts and recurring bills, record a bill payment, or export your data.
 
-## Tech Stack
+## What works
 
-- React Native
-- Expo
-- Expo Router
-- TypeScript
-- AsyncStorage
-- React Native Safe Area Context
-- Expo Linear Gradient
-- Expo Vector Icons
+- Dashboard with current-month income, spending and budget progress
+- Transaction creation, search, filters and deletion with balance reversal
+- Budget, savings goal, account and recurring bill creation, editing and deletion
+- Account renaming preserves transaction history
+- Recurring bill payments create an expense once per month; deleting that expense clears its paid marker
+- Savings contributions reject invalid amounts and overpayments
+- CSV transaction export and JSON workspace export
+- Persistent local storage and a confirmed demo reset
+- BDT, USD, EUR and GBP display with decimal amounts
 
-## Getting Started
+All accounts are **manually tracked**. No bank is connected and no money moves. Goal contributions track savings separately and do not transfer money between accounts. Changing currency changes the display label without converting existing amounts. The starting balances and records are fictional samples.
 
-### Prerequisites
-
-Install the following before running the project:
-
-- [Node.js](https://nodejs.org/)
-- npm
-- [Expo Go](https://expo.dev/go) on a mobile device, or an Android/iOS emulator
-
-### Installation
-
-Clone the repository and install its dependencies:
+## Run locally
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/pocketwise-personal-finance-app.git
+git clone https://github.com/hasan1470/pocketwise-personal-finance-app.git
 cd pocketwise-personal-finance-app
 npm install
-```
-
-Replace `YOUR_USERNAME` with your GitHub username.
-
-### Run the Application
-
-Start the Expo development server:
-
-```bash
-npm run dev
-```
-
-Scan the displayed QR code with Expo Go, or launch a specific platform:
-
-```bash
-npm run android
-npm run ios
 npm run web
 ```
 
-> Running the iOS simulator requires macOS and Xcode.
+For native development, use `npm run android` or `npm run ios` with a compatible Expo environment. An iOS simulator requires macOS. This portfolio update is verified on the web; it is not a signed App Store or Play Store release.
 
-## Available Scripts
+## Validate and build
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the Expo development server |
-| `npm start` | Start the Expo development server |
-| `npm run android` | Open the application on Android |
-| `npm run ios` | Open the application on iOS |
-| `npm run web` | Open the web version |
-| `npm run lint` | Check the code with ESLint |
-
-## Project Structure
-
-```text
-src/
-|-- app/          # Expo Router screens and navigation
-|-- components/   # Reusable interface components
-|-- constants/    # Theme colors and category metadata
-|-- context/      # Finance state and persistence logic
-|-- data/         # Initial demonstration data
-`-- types/        # TypeScript data models
+```bash
+npm test
+npx expo customize tsconfig.json
+npm run typecheck
+npm run lint
+npm run build
 ```
 
-## Data Storage
+The Expo command refreshes generated route types before TypeScript checking. The web build is exported to `dist`.
 
-PocketWise currently follows a local-first approach. Financial data is stored on the user's device with AsyncStorage, so the main features work without an account or an internet connection.
+## Deploy free on Vercel
 
-Do not use the current version as the only storage location for critical financial records. Device data can be lost when application data is cleared or the application is removed.
+Import this repository and use **Other** as the framework preset. `vercel.json` sets `npm run build`, the `dist` output directory, and clean URLs. No environment variables are required. The app runs as static web files on Hobby.
 
-## Roadmap
+## Storage and handoff
 
-- User authentication
-- MongoDB cloud synchronization
-- Encrypted backups and data export
-- Receipt and document uploads
-- Recurring transaction automation
-- Notifications and bill reminders
-- Charts and advanced financial reports
-- Shared household budgets
-- Biometric application lock
+Records stay in AsyncStorage on the current device/browser. Export JSON to retain a readable copy of your full workspace or CSV to work with transactions in a spreadsheet. There is no cloud sync, automatic bank import, background notification service, or file import in this version. Clearing site storage removes local records.
 
-## Contributing
-
-Contributions, bug reports, and feature suggestions are welcome. Open an issue before making a large change so the proposed implementation can be discussed.
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Commit your changes.
-4. Push the branch to your fork.
-5. Open a pull request.
-
-## License
-
-This project is licensed under the terms provided in the [LICENSE](LICENSE) file.
+The source is ready to customize for a client. Bank synchronization, user accounts and shared storage require an integration beyond replacing a key; this app currently makes no external finance API calls.

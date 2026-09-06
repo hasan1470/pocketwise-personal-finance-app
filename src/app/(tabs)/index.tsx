@@ -27,12 +27,12 @@ export default function DashboardScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <View><Text style={styles.greeting}>Good morning</Text><Text style={styles.name}>Hasan 👋</Text></View>
-        <View style={styles.headerActions}><Pressable style={styles.circleButton}><Ionicons name="notifications-outline" size={20} color={palette.ink} /><View style={styles.notificationDot} /></Pressable><View style={styles.avatar}><Text style={styles.avatarText}>H</Text></View></View>
+        <View><Text style={styles.greeting}>Your overview</Text><Text style={styles.name}>PocketWise</Text></View>
+        <View style={styles.headerActions}><Pressable accessibilityRole="button" accessibilityLabel="View bills and accounts" onPress={()=>router.push("/more")} style={styles.circleButton}><Ionicons name="notifications-outline" size={20} color={palette.ink} /></Pressable><View style={styles.avatar}><Text style={styles.avatarText}>H</Text></View></View>
       </View>
 
       <LinearGradient colors={['#173F32', '#205844']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.balanceCard}>
-        <View style={styles.balanceLabel}><Text style={styles.balanceLabelText}>Total balance</Text><Pressable onPress={() => setHidden(!hidden)} hitSlop={10}><Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={19} color="#B8C9C0" /></Pressable></View>
+        <View style={styles.balanceLabel}><Text style={styles.balanceLabelText}>Total balance</Text><Pressable accessibilityRole="button" onPress={() => setHidden(!hidden)} hitSlop={10}><Ionicons name={hidden ? 'eye-off-outline' : 'eye-outline'} size={19} color="#B8C9C0" /></Pressable></View>
         <Text style={styles.balance}>{hidden ? '••••••' : formatMoney(balance)}</Text>
         <View style={styles.balanceMeta}>
           <View><View style={styles.metaLabel}><Ionicons name="arrow-down" size={12} color={palette.mint} /><Text style={styles.metaLabelText}>Income</Text></View><Text style={styles.metaValue}>{hidden ? '••••' : formatMoney(income, true)}</Text></View>
@@ -50,13 +50,13 @@ export default function DashboardScreen() {
           { label: 'Budget', icon: 'pie-chart-outline', action: () => router.push('/budgets') },
           { label: 'Goals', icon: 'flag-outline', action: () => router.push('/goals') },
           { label: 'Activity', icon: 'swap-horizontal-outline', action: () => router.push('/transactions') },
-        ].map((item) => <Pressable key={item.label} style={({ pressed }) => [styles.quickItem, pressed && { opacity: 0.6 }]} onPress={item.action}><View style={[styles.quickIcon, item.label === 'Add' && styles.quickIconPrimary]}><Ionicons name={item.icon as never} size={21} color={item.label === 'Add' ? palette.green : palette.ink} /></View><Text style={styles.quickLabel}>{item.label}</Text></Pressable>)}
+        ].map((item) => <Pressable accessibilityRole="button" key={item.label} style={({ pressed }) => [styles.quickItem, pressed && { opacity: 0.6 }]} onPress={item.action}><View style={[styles.quickIcon, item.label === 'Add' && styles.quickIconPrimary]}><Ionicons name={item.icon as never} size={21} color={item.label === 'Add' ? palette.green : palette.ink} /></View><Text style={styles.quickLabel}>{item.label}</Text></Pressable>)}
       </View>
 
       <SectionHeading title="Monthly budget" action="View details" onAction={() => router.push('/budgets')} />
       <View style={styles.budgetCard}>
-        <View style={styles.budgetTop}><View><Text style={styles.cardEyebrow}>TOTAL SPENDING</Text><Text style={styles.budgetAmount}>{formatMoney(budgetSpent)} <Text style={styles.budgetLimit}>of {formatMoney(budgetLimit)}</Text></Text></View><View style={styles.budgetBadge}><Text style={styles.budgetBadgeText}>{Math.max(0, Math.round((1 - budgetSpent / budgetLimit) * 100))}% left</Text></View></View>
-        <ProgressBar value={(budgetSpent / budgetLimit) * 100} color={palette.green} height={9} />
+        <View style={styles.budgetTop}><View><Text style={styles.cardEyebrow}>TOTAL SPENDING</Text><Text style={styles.budgetAmount}>{formatMoney(budgetSpent)} <Text style={styles.budgetLimit}>of {formatMoney(budgetLimit)}</Text></Text></View><View style={styles.budgetBadge}><Text style={styles.budgetBadgeText}>{Math.max(0, Math.round((1 - (budgetLimit ? budgetSpent / budgetLimit : 0)) * 100))}% left</Text></View></View>
+        <ProgressBar value={((budgetLimit ? budgetSpent / budgetLimit : 0)) * 100} color={palette.green} height={9} />
         <View style={styles.categories}>{categorySpending.map((item) => <View key={item.id} style={styles.category}><View style={[styles.categoryDot, { backgroundColor: item.color }]} /><Text style={styles.categoryName}>{item.category}</Text><Text style={styles.categoryValue}>{formatMoney(item.spent, true)}</Text></View>)}</View>
       </View>
 

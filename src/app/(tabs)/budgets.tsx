@@ -1,5 +1,6 @@
+import {router} from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ProgressBar } from '@/components/progress-bar';
 import { Screen } from '@/components/screen';
 import { palette } from '@/constants/finance-theme';
@@ -15,13 +16,14 @@ export default function BudgetsScreen() {
 
   return (
     <Screen>
-      <Text style={styles.eyebrow}>MONTHLY PLAN</Text><Text style={styles.title}>Budgets</Text><Text style={styles.subtitle}>Stay intentional with every taka you spend.</Text>
+      <Text style={styles.eyebrow}>MONTHLY PLAN</Text><Text style={styles.title}>Budgets</Text><Text style={styles.subtitle}>Set category limits and compare them with recorded expenses.</Text>
+      <Pressable accessibilityRole="button" onPress={()=>router.push("/manage?kind=budgets")}><Text style={{color:palette.green,fontWeight:"800",marginBottom:16}}>Manage budgets →</Text></Pressable>
       <View style={styles.overview}>
-        <View style={styles.overviewTop}><View><Text style={styles.overviewLabel}>AVAILABLE TO SPEND</Text><Text style={styles.available}>{formatMoney(Math.max(0, totalLimit - totalSpent))}</Text></View><View style={styles.percentCircle}><Text style={styles.percent}>{Math.round((totalSpent / totalLimit) * 100)}%</Text></View></View>
-        <ProgressBar value={(totalSpent / totalLimit) * 100} color={palette.mint} height={10} />
+        <View style={styles.overviewTop}><View><Text style={styles.overviewLabel}>AVAILABLE TO SPEND</Text><Text style={styles.available}>{formatMoney(Math.max(0, totalLimit - totalSpent))}</Text></View><View style={styles.percentCircle}><Text style={styles.percent}>{Math.round((totalLimit ? totalSpent / totalLimit : 0) * 100)}%</Text></View></View>
+        <ProgressBar value={(totalLimit ? totalSpent / totalLimit : 0) * 100} color={palette.mint} height={10} />
         <View style={styles.overviewBottom}><Text style={styles.overviewSmall}>{formatMoney(totalSpent)} spent</Text><Text style={styles.overviewSmall}>{formatMoney(totalLimit)} planned</Text></View>
       </View>
-      <View style={styles.insight}><View style={styles.insightIcon}><Ionicons name="sparkles" size={17} color={palette.green} /></View><View style={styles.insightText}><Text style={styles.insightTitle}>You’re doing well</Text><Text style={styles.insightBody}>Your spending is on track. Food is currently your highest variable category.</Text></View></View>
+      <View style={styles.insight}><View style={styles.insightIcon}><Ionicons name="sparkles" size={17} color={palette.green} /></View><View style={styles.insightText}><Text style={styles.insightTitle}>{totalSpent>totalLimit?"Over the planned budget":"Budget progress"}</Text><Text style={styles.insightBody}>{`${items.filter(i=>i.spent>i.limit).length} categories over budget. Limits apply to the current month.`}</Text></View></View>
       <Text style={styles.sectionTitle}>Category budgets</Text>
       <View style={styles.list}>{items.map((item) => { const percentage = (item.spent / item.limit) * 100; const warning = percentage >= 85; return <View style={styles.budgetCard} key={item.id}><View style={styles.budgetHeader}><View style={[styles.icon, { backgroundColor: `${item.color}22` }]}><Ionicons name={item.icon as never} size={20} color={item.color} /></View><View style={styles.budgetInfo}><Text style={styles.category}>{item.category}</Text><Text style={styles.remaining}>{warning ? 'Almost at your limit' : `${formatMoney(Math.max(0, item.limit - item.spent))} remaining`}</Text></View><View style={styles.money}><Text style={styles.spent}>{formatMoney(item.spent)}</Text><Text style={styles.limit}>of {formatMoney(item.limit)}</Text></View></View><ProgressBar value={percentage} color={warning ? palette.red : item.color} height={7} /><View style={styles.progressLabels}><Text style={styles.progressText}>{Math.round(percentage)}% used</Text>{warning && <View style={styles.warning}><Ionicons name="alert-circle" size={11} color={palette.red} /><Text style={styles.warningText}>Watch spending</Text></View>}</View></View>; })}</View>
       <View style={styles.tip}><Ionicons name="bulb-outline" size={19} color={palette.yellow} /><Text style={styles.tipText}><Text style={styles.tipStrong}>Tip: </Text>Review your limits at the start of each month so your plan matches your priorities.</Text></View>

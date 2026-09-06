@@ -1,7 +1,8 @@
+import {confirmAction} from '@/lib/feedback';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { EmptyState } from '@/components/empty-state';
 import { Screen } from '@/components/screen';
 import { TransactionRow } from '@/components/transaction-row';
@@ -19,19 +20,19 @@ export default function TransactionsScreen() {
   const income = transactions.filter((item) => item.type === 'income').reduce((sum, item) => sum + item.amount, 0);
   const expenses = transactions.filter((item) => item.type === 'expense').reduce((sum, item) => sum + item.amount, 0);
 
-  function confirmDelete(id: string, title: string) { Alert.alert('Delete transaction?', `${title} will be permanently removed.`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => deleteTransaction(id) }]); }
+  function confirmDelete(id:string,title:string){confirmAction(`Delete ${title}? The account balance will be restored.`,()=>deleteTransaction(id));}
 
   return (
     <Screen>
-      <View style={styles.titleRow}><View><Text style={styles.eyebrow}>MONEY MOVEMENT</Text><Text style={styles.title}>Activity</Text></View><Pressable style={styles.addButton} onPress={() => router.push('/add-transaction')}><Ionicons name="add" size={24} color={palette.green} /></Pressable></View>
+      <View style={styles.titleRow}><View><Text style={styles.eyebrow}>MONEY MOVEMENT</Text><Text style={styles.title}>Activity</Text></View><Pressable accessibilityRole="button" style={styles.addButton} onPress={() => router.push('/add-transaction')}><Ionicons name="add" size={24} color={palette.green} /></Pressable></View>
       <View style={styles.summary}>
         <View><Text style={styles.summaryLabel}>INCOME</Text><Text style={[styles.summaryValue, styles.income]}>+{formatMoney(income)}</Text></View><View style={styles.summaryDivider} /><View><Text style={styles.summaryLabel}>EXPENSES</Text><Text style={styles.summaryValue}>−{formatMoney(expenses)}</Text></View>
       </View>
       <View style={styles.search}><Ionicons name="search-outline" size={18} color={palette.muted} /><TextInput value={query} onChangeText={setQuery} placeholder="Search transactions" placeholderTextColor={palette.muted} style={styles.searchInput} /><Ionicons name="options-outline" size={18} color={palette.ink} /></View>
-      <View style={styles.filters}>{(['all', 'expense', 'income'] as Filter[]).map((item) => <Pressable key={item} style={[styles.filter, filter === item && styles.filterActive]} onPress={() => setFilter(item)}><Text style={[styles.filterText, filter === item && styles.filterTextActive]}>{item[0].toUpperCase() + item.slice(1)}</Text></Pressable>)}</View>
+      <View style={styles.filters}>{(['all', 'expense', 'income'] as Filter[]).map((item) => <Pressable accessibilityRole="button" key={item} style={[styles.filter, filter === item && styles.filterActive]} onPress={() => setFilter(item)}><Text style={[styles.filterText, filter === item && styles.filterTextActive]}>{item[0].toUpperCase() + item.slice(1)}</Text></Pressable>)}</View>
       <Text style={styles.count}>{list.length} TRANSACTIONS</Text>
-      <View style={styles.list}>{list.map((item, index) => <View key={item.id}><TransactionRow transaction={item} formatMoney={formatMoney} onLongPress={() => confirmDelete(item.id, item.title)} />{index < list.length - 1 && <View style={styles.divider} />}</View>)}{!list.length && <EmptyState title="No transactions found" description="Try a different filter or add your first transaction." />}</View>
-      {!!list.length && <Text style={styles.hint}>Press and hold a transaction to delete it.</Text>}
+      <View style={styles.list}>{list.map((item, index) => <View key={item.id}><TransactionRow transaction={item} formatMoney={formatMoney} onLongPress={() => confirmDelete(item.id, item.title)} /><Pressable accessibilityRole="button" accessibilityLabel={`Delete ${item.title}`} onPress={()=>confirmDelete(item.id,item.title)}><Text style={{color:palette.red,fontSize:11,paddingBottom:10,textAlign:"right"}}>Delete</Text></Pressable>{index < list.length - 1 && <View style={styles.divider} />}</View>)}{!list.length && <EmptyState title="No transactions found" description="Try a different filter or add your first transaction." />}</View>
+      {!!list.length && <Text style={styles.hint}>Deleting an entry reverses its account balance change.</Text>}
     </Screen>
   );
 }

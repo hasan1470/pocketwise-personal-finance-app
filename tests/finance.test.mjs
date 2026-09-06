@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {recordTransaction,removeTransaction,savePlan,payBill,contribute} from '../src/lib/finance-actions.ts';
+const initial=()=>({currency:'USD',accounts:[{id:'a',name:'Cash',type:'Cash',balance:100,color:'#000'}],transactions:[],budgets:[],goals:[{id:'g',name:'Trip',saved:5,target:10,deadline:'Later',color:'#000',icon:'flag'}],bills:[{id:'b',name:'Internet',amount:12.25,dueDay:8,category:'Bills',icon:'wifi'}]});
+test('decimal expense and deletion preserve the account balance',()=>{const state=initial(),next=recordTransaction(state,{title:'Tea',category:'Food',amount:0.1,type:'expense',account:'Cash',date:'2026-09-07'},'t');assert.equal(next.accounts[0].balance,99.9);assert.equal(removeTransaction(next,'t').accounts[0].balance,100);});
+test('invalid amounts and unknown accounts cannot corrupt state',()=>{for(const value of [Infinity,NaN,-3,0])assert.throws(()=>recordTransaction(initial(),{title:'Invalid',amount:value,account:'Cash'},'t'));assert.throws(()=>recordTransaction(initial(),{title:'Invalid',amount:2,account:'Unknown'},'t'));});
+test('account renames preserve transaction references',()=>{const state=recordTransaction(initial(),{title:'Tea',category:'Food',amount:2,type:'expense',account:'Cash',date:'2026-09-07'},'t'),next=savePlan(state,'accounts',{name:'Wallet',type:'Cash',balance:'98'},'a');assert.equal(next.transactions[0].account,'Wallet');assert.equal(removeTransaction(next,'t').accounts[0].balance,100);});
+test('a recurring bill is recorded once per month and updates balance',()=>{const next=payBill(initial(),'b','Cash',new Date('2026-09-07T12:00:00Z'));assert.equal(next.accounts[0].balance,87.75);assert.equal(next.transactions.length,1);assert.throws(()=>payBill(next,'b','Cash',new Date('2026-09-08T12:00:00Z')));});
+test('goal contributions cannot silently discard an overpayment',()=>{assert.throws(()=>contribute(initial(),'g',8));assert.equal(contribute(initial(),'g',5).goals[0].saved,10);});
+
+test('deleting a bill transaction clears its paid marker',()=>{const paid=payBill(initial(),'b','Cash',new Date('2026-09-07T12:00:00Z')),reversed=removeTransaction(paid,paid.transactions[0].id);assert.equal(reversed.bills[0].paidMonth,undefined);assert.equal(reversed.accounts[0].balance,100);});

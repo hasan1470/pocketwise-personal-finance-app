@@ -38,8 +38,8 @@ export const seedState: FinanceState = {
     { id: 'g3', name: 'New MacBook', target: 220000, saved: 42000, deadline: 'August 2027', color: '#A78BFA', icon: 'laptop-outline' },
   ],
   bills: [
-    { id: 'r1', name: 'Apartment rent', amount: 22000, dueDay: 5, category: 'Housing', icon: 'home-outline' },
-    { id: 'r2', name: 'Internet', amount: 1200, dueDay: 8, category: 'Utilities', icon: 'wifi-outline' },
+    { id: 'r1', name: 'Apartment rent', amount: 22000, dueDay: 5, category: 'Bills', icon: 'home-outline' },
+    { id: 'r2', name: 'Internet', amount: 1200, dueDay: 8, category: 'Bills', icon: 'wifi-outline' },
     { id: 'r3', name: 'Netflix', amount: 850, dueDay: 14, category: 'Entertainment', icon: 'tv-outline' },
   ],
 };

@@ -1,74 +1,30 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, PropsWithChildren, useContext, useEffect, useMemo, useState } from 'react';
-import { seedState } from '@/data/seed';
-import type { CurrencyCode, FinanceState, Transaction } from '@/types/finance';
-
-const STORAGE_KEY = '@pocketwise:finance-state:v1';
-
-type FinanceContextValue = FinanceState & {
-  hydrated: boolean;
-  addTransaction: (transaction: Omit<Transaction, 'id'>) => void;
-  deleteTransaction: (id: string) => void;
-  contributeToGoal: (id: string, amount: number) => void;
-  setCurrency: (currency: CurrencyCode) => void;
-  resetDemoData: () => void;
-  formatMoney: (value: number, compact?: boolean) => string;
-};
-
-const FinanceContext = createContext<FinanceContextValue | null>(null);
-
-export function FinanceProvider({ children }: PropsWithChildren) {
-  const [state, setState] = useState<FinanceState>(seedState);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((stored) => stored && setState(JSON.parse(stored) as FinanceState))
-      .catch(() => AsyncStorage.removeItem(STORAGE_KEY))
-      .finally(() => setHydrated(true));
-  }, []);
-
-  useEffect(() => {
-    if (hydrated) void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => undefined);
-  }, [state, hydrated]);
-
-  const value = useMemo<FinanceContextValue>(() => ({
-    ...state,
-    hydrated,
-    addTransaction: (transaction) => setState((current) => ({
-      ...current,
-      transactions: [{ ...transaction, id: `${Date.now()}-${Math.random().toString(16).slice(2)}` }, ...current.transactions],
-      accounts: current.accounts.map((account) => account.name === transaction.account
-        ? { ...account, balance: account.balance + (transaction.type === 'income' ? transaction.amount : -transaction.amount) }
-        : account),
-    })),
-    deleteTransaction: (id) => setState((current) => {
-      const transaction = current.transactions.find((item) => item.id === id);
-      return {
-        ...current,
-        transactions: current.transactions.filter((item) => item.id !== id),
-        accounts: transaction ? current.accounts.map((account) => account.name === transaction.account
-          ? { ...account, balance: account.balance - (transaction.type === 'income' ? transaction.amount : -transaction.amount) }
-          : account) : current.accounts,
-      };
-    }),
-    contributeToGoal: (id, amount) => setState((current) => ({
-      ...current,
-      goals: current.goals.map((goal) => goal.id === id ? { ...goal, saved: Math.min(goal.target, goal.saved + amount) } : goal),
-    })),
-    setCurrency: (currency) => setState((current) => ({ ...current, currency })),
-    resetDemoData: () => setState(seedState),
-    formatMoney: (value, compact = false) => {
-      const locales: Record<CurrencyCode, string> = { BDT: 'en-BD', USD: 'en-US', EUR: 'de-DE', GBP: 'en-GB' };
-      return new Intl.NumberFormat(locales[state.currency], { style: 'currency', currency: state.currency, notation: compact ? 'compact' : 'standard', maximumFractionDigits: 0 }).format(value);
-    },
-  }), [state, hydrated]);
-
-  return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;
+import {createContext,PropsWithChildren,useContext,useEffect,useMemo,useRef,useState} from 'react';
+import {seedState} from '@/data/seed';
+import type {CurrencyCode,FinanceState,Transaction} from '@/types/finance';
+import {recordTransaction,removeTransaction,savePlan,removePlan,contribute,payBill,type PlanKind} from '@/lib/finance-actions';
+const STORAGE_KEY='@pocketwise:finance-state:v1';
+type Value=FinanceState&{hydrated:boolean;storageError:string;addTransaction:(t:Omit<Transaction,'id'>)=>void;deleteTransaction:(id:string)=>void;contributeToGoal:(id:string,amount:number)=>void;setCurrency:(c:CurrencyCode)=>void;resetDemoData:()=>void;formatMoney:(n:number,compact?:boolean)=>string;savePlan:(kind:PlanKind,fields:Record<string,string>,id?:string)=>void;removePlan:(kind:PlanKind,id:string)=>void;payBill:(id:string,account:string)=>void;exportData:()=>string};
+const FinanceContext=createContext<Value|null>(null);
+export function FinanceProvider({children}:PropsWithChildren){
+ const [state,setState]=useState<FinanceState>(seedState),[hydrated,setHydrated]=useState(false),[storageError,setStorageError]=useState(''),ref=useRef(state),writes=useRef(Promise.resolve()),readable=useRef(true);
+ useEffect(()=>{AsyncStorage.getItem(STORAGE_KEY).then(stored=>{if(!stored)return;const parsed=JSON.parse(stored);if(!['transactions','accounts','budgets','goals','bills'].every(k=>Array.isArray(parsed[k]))||!['BDT','USD','EUR','GBP'].includes(parsed.currency))throw new Error('Invalid stored workspace');ref.current=parsed;setState(parsed);}).catch(()=>{readable.current=false;setStorageError('Saved data could not be loaded. It is preserved; reset only if you want to replace it.');}).finally(()=>setHydrated(true));},[]);
+ useEffect(()=>{if(!hydrated||!readable.current)return;const data=JSON.stringify(state);writes.current=writes.current.then(()=>AsyncStorage.setItem(STORAGE_KEY,data)).catch(()=>setStorageError('Storage is unavailable or full. Export your data before closing.'));},[state,hydrated]);
+ const value=useMemo<Value>(()=>{
+  const apply=(update:(current:FinanceState)=>FinanceState)=>{const next=update(ref.current);ref.current=next;setState(next);};
+  return {...state,hydrated,storageError,
+   addTransaction:t=>apply(current=>recordTransaction(current,t,`${Date.now()}-${Math.random().toString(16).slice(2)}`)),
+   deleteTransaction:id=>apply(current=>removeTransaction(current,id)),
+   contributeToGoal:(id,n)=>apply(current=>contribute(current,id,n)),
+   savePlan:(kind,fields,id)=>apply(current=>savePlan(current,kind,fields,id||`${kind}-${Date.now()}`)),
+   removePlan:(kind,id)=>apply(current=>removePlan(current,kind,id)),
+   payBill:(id,account)=>apply(current=>payBill(current,id,account)),
+   exportData:()=>JSON.stringify(ref.current,null,2),
+   setCurrency:currency=>apply(current=>({...current,currency})),
+   resetDemoData:()=>{readable.current=true;setStorageError('');apply(()=>JSON.parse(JSON.stringify(seedState)));},
+   formatMoney:(n,compact=false)=>new Intl.NumberFormat({BDT:'en-BD',USD:'en-US',EUR:'de-DE',GBP:'en-GB'}[state.currency],{style:'currency',currency:state.currency,notation:compact?'compact':'standard',minimumFractionDigits:compact?0:2,maximumFractionDigits:compact?1:2}).format(n)
+  };
+ },[state,hydrated,storageError]);
+ return <FinanceContext.Provider value={value}>{children}</FinanceContext.Provider>;
 }
-
-export function useFinance() {
-  const value = useContext(FinanceContext);
-  if (!value) throw new Error('useFinance must be used inside FinanceProvider');
-  return value;
-}
+export function useFinance(){const value=useContext(FinanceContext);if(!value)throw new Error('useFinance must be used inside FinanceProvider');return value;}
